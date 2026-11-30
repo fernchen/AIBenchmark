@@ -2,6 +2,9 @@ name: RISC-V runner smoke test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fernchen-patch-2
 
 permissions: {}
 
