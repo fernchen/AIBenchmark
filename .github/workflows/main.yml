@@ -1,0 +1,36 @@
+name: RISC-V runner smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fernchen-patch-2
+
+permissions: {}
+
+jobs:
+  smoke:
+    runs-on: [self-hosted, riscv-2044-3]
+    timeout-minutes: 5
+
+    steps:
+      - name: 验证 runner 和宿主机
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Runner: $RUNNER_NAME"
+          echo "User: $(id -un)"
+          echo "Host architecture: $(uname -m)"
+
+          test "$RUNNER_NAME" = "2044-3"
+          test "$(id -un)" = "github-runner"
+          test "$(uname -m)" = "riscv64"
+
+      - name: 验证 Docker 能运行 RISC-V 容器
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker version --format 'Docker server: {{.Server.Version}}'
+          arch=$(docker run --rm --pull=never --network=none ubuntu:24.04 uname -m)
+          echo "Container architecture: $arch"
+          test "$arch" = "riscv64"
